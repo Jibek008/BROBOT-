@@ -32,18 +32,18 @@ async def main() -> None:
     try:
         settings = load_settings()
     except ValueError as e:
-        logger.error("Ошибка конфигурации: %s", e)
-        print(f"\n[ОШИБКА КОНФИГУРАЦИИ] {e}\n")
-        print("Открой файл .env и заполни TELEGRAM_BOT_TOKEN и GROQ_API_KEY.")
+        logger.error("?????? ????????????: %s", e)
+        print(f"\n[?????? ????????????] {e}\n")
+        print("?????? ???? .env ? ??????? TELEGRAM_BOT_TOKEN ? GROQ_API_KEY.")
         return
 
     db = Database()
     try:
         await db.connect()
-        logger.info("База данных подключена")
+        logger.info("???? ?????? ??????????")
     except Exception as e:
-        logger.exception("Не удалось подключить базу данных")
-        print(f"\n[ОШИБКА БД] Не удалось открыть SQLite: {e}\n")
+        logger.exception("?? ??????? ?????????? ???? ??????")
+        print(f"\n[?????? ??] ?? ??????? ??????? SQLite: {e}\n")
         return
 
     ai = AIService(
@@ -62,38 +62,26 @@ async def main() -> None:
     dp = Dispatcher()
     dp.include_router(router)
 
-    # Quick sanity check for Groq model on startup (non-fatal)
-    try:
-        test = await ai.client.models.retrieve(settings.groq_model)
-        logger.info("Groq модель доступна: %s", getattr(test, "id", settings.groq_model))
-    except Exception as e:
-        logger.warning("Не удалось подтвердить доступность модели Groq '%s': %s", settings.groq_model, e)
-        print(
-            f"\n[ПРЕДУПРЕЖДЕНИЕ] Не удалось проверить модель Groq '{settings.groq_model}'. "
-            "Бот всё равно запустится, но если модель недоступна — ответы будут с ошибкой. "
-            "Проверь GROQ_MODEL в .env.\n"
-        )
-
-    logger.info("BROBOT запускается...")
-    print("BROBOT запущен. Нажми Ctrl+C для остановки.")
+    logger.info("BROBOT ???????????...")
+    print("BROBOT ???????. ????? Ctrl+C ??? ?????????.")
 
     try:
         await bot.delete_webhook(drop_pending_updates=True)
         await dp.start_polling(bot, allowed_updates=dp.resolve_used_update_types())
     except TelegramUnauthorizedError:
-        logger.error("Неверный Telegram токен")
-        print("\n[ОШИБКА] Telegram не принял токен. Проверь TELEGRAM_BOT_TOKEN в .env.\n")
+        logger.error("???????? Telegram ?????")
+        print("\n[??????] Telegram ?? ?????? ?????. ??????? TELEGRAM_BOT_TOKEN ? .env.\n")
     except TelegramNetworkError as e:
-        logger.error("Ошибка сети Telegram: %s", e)
-        print(f"\n[ОШИБКА СЕТИ] Не удалось подключиться к Telegram: {e}\n")
+        logger.error("?????? ???? Telegram: %s", e)
+        print(f"\n[?????? ????] ?? ??????? ???????????? ? Telegram: {e}\n")
     except asyncio.CancelledError:
         pass
     except KeyboardInterrupt:
-        logger.info("Остановка по Ctrl+C")
+        logger.info("??????????? ?? Ctrl+C")
     finally:
         await bot.session.close()
         await db.close()
-        logger.info("BROBOT остановлен")
+        logger.info("BROBOT ??????????")
 
 
 if __name__ == "__main__":
